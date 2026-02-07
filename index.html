@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I'm Alive - Morning & Night Check-In</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            margin: 20px auto;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+            text-align: center;
+        }
+
+        .emoji {
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            color: #333;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .check-status {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .check-card {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .check-card.completed {
+            border-color: #28a745;
+            background: #f0f9f4;
+        }
+
+        .check-card h3 {
+            font-size: 1em;
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        .check-time {
+            font-size: 0.85em;
+            color: #999;
+        }
+
+        .check-icon {
+            font-size: 2em;
+            margin: 10px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        input[type="email"],
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95em;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .email-list {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .email-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background: #f8f9fa;
+            margin-bottom: 5px;
+            border-radius: 5px;
+        }
+
+        .email-item span {
+            font-size: 0.9em;
+            color: #333;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+        }
+
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 10px;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .status-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .status-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .status-btn.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .status-btn.sick.selected {
+            border-color: #f39c12;
+            background: #fff8e6;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .info {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: #0c5460;
+            margin-top: 20px;
+        }
+
+        .alert {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: #155724;
+            margin-bottom: 20px;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+
+        .small-text {
+            font-size: 0.85em;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="emoji">💚</div>
+        <h1>I'm Alive Check-In</h1>
+        <p class="subtitle">Morning & Night wellness checks</p>
+
+        <div id="alertDiv"></div>
+
+        <!-- Check-in Status -->
+        <div class="section">
+            <h2>📅 Today's Check-Ins</h2>
+            <div class="check-status">
+                <div class="check-card" id="morningCard">
+                    <h3>🌅 Morning</h3>
+                    <div class="check-icon" id="morningIcon">⏳</div>
+                    <div class="check-time" id="morningTime">Not checked in</div>
+                </div>
+                <div class="check-card" id="nightCard">
+                    <h3>🌙 Night</h3>
+                    <div class="check-icon" id="nightIcon">⏳</div>
+                    <div class="check-time" id="nightTime">Not checked in</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Check-In Form -->
+        <div class="section">
+            <h2>✓ Check In Now</h2>
+            
+            <label>How are you feeling?</label>
+            <div class="status-options">
+                <div class="status-btn selected" onclick="selectStatus('healthy')" id="healthyBtn">
+                    😊 Healthy
+                </div>
+                <div class="status-btn sick" onclick="selectStatus('sick')" id="sickBtn">
+                    🤒 Feeling Sick
+                </div>
+            </div>
+
+            <div id="sickMessageDiv" class="hidden">
+                <label>What's wrong? (This will be sent to your contacts)</label>
+                <textarea id="sickMessage" placeholder="e.g., I have a cold, just need rest..."></textarea>
+            </div>
+
+            <label>Optional Message</label>
+            <input 
+                type="text" 
+                id="optionalMessage" 
+                placeholder="e.g., Had a great walk this morning!"
+                maxlength="150"
+            />
+
+            <button onclick="checkIn()" id="checkInBtn">✓ I'm Alive - Send Check-In</button>
+            <p class="small-text">This will notify your emergency contacts via email</p>
+        </div>
+
+        <!-- Emergency Contacts Setup -->
+        <div class="section">
+            <h2>👥 Emergency Contacts</h2>
+            
+            <label>Add Email Address</label>
+            <input 
+                type="email" 
+                id="contactInput" 
+                placeholder="email@example.com"
+            />
+            <button class="btn-secondary" onclick="addContact()">+ Add Contact</button>
+
+            <div id="contactList" class="email-list"></div>
+        </div>
+
+        <div class="info">
+            <strong>How it works:</strong><br>
+            • Check in twice daily (morning & night)<br>
+            • Your emergency contacts will receive email notifications<br>
+            • If you're sick, they'll receive your health message<br>
+            • All data is stored locally in your browser<br>
+            • Emails are sent via secure serverless function
+        </div>
+    </div>
+
+    <script>
+        let currentStatus = 'healthy';
+
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.getElementById('alertDiv');
+            const alertClass = type === 'error' ? 'alert error' : 'alert';
+            alertDiv.innerHTML = `<div class="${alertClass}">${message}</div>`;
+            
+            setTimeout(() => {
+                alertDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        function loadData() {
+            updateCheckInDisplay();
+            loadContacts();
+        }
+
+        function selectStatus(status) {
+            currentStatus = status;
+            const healthyBtn = document.getElementById('healthyBtn');
+            const sickBtn = document.getElementById('sickBtn');
+            const sickMessageDiv = document.getElementById('sickMessageDiv');
+
+            if (status === 'healthy') {
+                healthyBtn.classList.add('selected');
+                sickBtn.classList.remove('selected');
+                sickMessageDiv.classList.add('hidden');
+            } else {
+                sickBtn.classList.add('selected');
+                healthyBtn.classList.remove('selected');
+                sickMessageDiv.classList.remove('hidden');
+            }
+        }
+
+        async function checkIn() {
+            const contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+            
+            if (contacts.length === 0) {
+                showAlert('⚠ Please add at least one emergency contact first!', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const hour = now.getHours();
+            const optionalMessage = document.getElementById('optionalMessage').value;
+            const sickMessage = document.getElementById('sickMessage').value;
+            
+            // Determine if morning (5am-12pm) or night (12pm-4am)
+            let checkInType;
+            if (hour >= 5 && hour < 12) {
+                checkInType = 'morning';
+            } else {
+                checkInType = 'night';
+            }
+
+            const checkInData = {
+                timestamp: now.toISOString(),
+                type: checkInType,
+                status: currentStatus,
+                optionalMessage: optionalMessage,
+                sickMessage: currentStatus === 'sick' ? sickMessage : ''
+            };
+
+            // Save check-in locally
+            const today = now.toDateString();
+            const checkIns = JSON.parse(localStorage.getItem('checkIns') || '{}');
+            
+            if (!checkIns[today]) {
+                checkIns[today] = {};
+            }
+            checkIns[today][checkInType] = checkInData;
+            localStorage.setItem('checkIns', JSON.stringify(checkIns));
+
+            // Update display immediately
+            updateCheckInDisplay();
+
+            // Send email notifications
+            const button = document.getElementById('checkInBtn');
+            button.disabled = true;
+            button.innerHTML = '<span class="loading"></span> Sending notifications...';
+
+            try {
+                await sendNotifications(checkInData, contacts);
+                
+                button.innerHTML = '✓ I\'m Alive - Send Check-In';
+                button.disabled = false;
+                
+                // Clear form
+                document.getElementById('optionalMessage').value = '';
+                document.getElementById('sickMessage').value = '';
+                selectStatus('healthy');
+
+                showAlert('✅ Check-in recorded and notifications sent successfully!');
+            } catch (error) {
+                button.innerHTML = '✓ I\'m Alive - Send Check-In';
+                button.disabled = false;
+                showAlert('⚠ Check-in saved locally, but email notification failed. Please check your internet connection.', 'error');
+                console.error('Error sending notifications:', error);
+            }
+        }
+
+        async function sendNotifications(checkInData, contacts) {
+            const response = await fetch('/.netlify/functions/send-checkin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    checkInData: checkInData,
+                    contacts: contacts
+                })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.message || 'Failed to send notifications');
+            }
+
+            return await response.json();
+        }
+
+        function updateCheckInDisplay() {
+            const today = new Date().toDateString();
+            const checkIns = JSON.parse(localStorage.getItem('checkIns') || '{}');
+            const todayCheckIns = checkIns[today] || {};
+
+            // Update morning card
+            const morningCard = document.getElementById('morningCard');
+            const morningIcon = document.getElementById('morningIcon');
+            const morningTime = document.getElementById('morningTime');
+
+            if (todayCheckIns.morning) {
+                const time = new Date(todayCheckIns.morning.timestamp);
+                morningCard.classList.add('completed');
+                morningIcon.textContent = todayCheckIns.morning.status === 'sick' ? '🤒' : '✅';
+                morningTime.textContent = time.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            } else {
+                morningCard.classList.remove('completed');
+                morningIcon.textContent = '⏳';
+                morningTime.textContent = 'Not checked in';
+            }
+
+            // Update night card
+            const nightCard = document.getElementById('nightCard');
+            const nightIcon = document.getElementById('nightIcon');
+            const nightTime = document.getElementById('nightTime');
+
+            if (todayCheckIns.night) {
+                const time = new Date(todayCheckIns.night.timestamp);
+                nightCard.classList.add('completed');
+                nightIcon.textContent = todayCheckIns.night.status === 'sick' ? '🤒' : '✅';
+                nightTime.textContent = time.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            } else {
+                nightCard.classList.remove('completed');
+                nightIcon.textContent = '⏳';
+                nightTime.textContent = 'Not checked in';
+            }
+        }
+
+        function addContact() {
+            const input = document.getElementById('contactInput');
+            const contact = input.value.trim();
+
+            if (!contact) {
+                showAlert('Please enter an email address', 'error');
+                return;
+            }
+
+            // Email validation
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailPattern.test(contact)) {
+                showAlert('Please enter a valid email address', 'error');
+                return;
+            }
+
+            const contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+            
+            if (contacts.includes(contact)) {
+                showAlert('This contact is already added', 'error');
+                return;
+            }
+
+            contacts.push(contact);
+            localStorage.setItem('contacts', JSON.stringify(contacts));
+
+            input.value = '';
+            loadContacts();
+            showAlert(`✅ ${contact} added to emergency contacts`);
+        }
+
+        function removeContact(contact) {
+            if (!confirm(`Remove ${contact} from emergency contacts?`)) {
+                return;
+            }
+
+            let contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+            contacts = contacts.filter(c => c !== contact);
+            localStorage.setItem('contacts', JSON.stringify(contacts));
+            loadContacts();
+            showAlert(`Contact removed: ${contact}`);
+        }
+
+        function loadContacts() {
+            const contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+            const listDiv = document.getElementById('contactList');
+
+            if (contacts.length === 0) {
+                listDiv.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No contacts added yet</p>';
+                return;
+            }
+
+            listDiv.innerHTML = contacts.map(contact => `
+                <div class="email-item">
+                    <span>${contact}</span>
+                    <button class="remove-btn" onclick="removeContact('${contact}')">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        // Initialize on load
+        loadData();
+    </script>
+</body>
+</html>
